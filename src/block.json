@@ -46,6 +46,10 @@
 			"type": "number",
 			"default": 7
 		},
+		"delay": {
+			"type": "number",
+			"default": 0
+		},
 		"anchorPosition": {
 			"type": "string",
 			"default": "bottom",

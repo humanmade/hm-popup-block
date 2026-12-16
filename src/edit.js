@@ -333,10 +333,15 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 					) }
 					{ attributes.trigger === 'load' && (
 						<p>
-							{ __(
-								'The popup will appear immediately when the page loads.',
-								'hm-popup'
-							) }
+							{ attributes.delay > 0
+								? __(
+										'The popup will appear after the set delay once the page loads.',
+										'hm-popup'
+								  )
+								: __(
+										'The popup will appear immediately when the page loads.',
+										'hm-popup'
+								  ) }
 						</p>
 					) }
 					{ attributes.trigger === 'hover' && (
@@ -420,6 +425,21 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 							}
 							min={ 0 }
 							max={ 30 }
+						/>
+					) }
+					{ attributes.trigger === 'load' && (
+						<RangeControl
+							label={ __( 'Delay', 'hm-popup' ) }
+							help={ __(
+								'Number of seconds after the page loads before the popup appears',
+								'hm-popup'
+							) }
+							value={ attributes.delay }
+							onChange={ ( delay ) =>
+								setAttributes( { delay: delay ?? 0 } )
+							}
+							min={ 0 }
+							max={ 60 }
 						/>
 					) }
 					<ToggleControl

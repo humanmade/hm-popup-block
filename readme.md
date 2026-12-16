@@ -8,6 +8,7 @@ A lightweight, modern popup block for WordPress that displays any content as a m
 
 -   **Click trigger** - Open popup from any link or button by setting the URL to `#your-popup-id`
 -   **Exit intent** - Automatically show popup when user moves cursor to leave the page
+-   **Page load** - Show popup when the page loads, optionally after a delay in seconds
 
 ### Display Styles
 
@@ -52,6 +53,12 @@ Anchored popups automatically reposition when they would overflow the viewport.
 1. Add a Popup Block and set trigger to "On exit intent"
 2. Configure cookie expiration (days before showing again)
 3. The popup will appear when users move to leave the page
+
+### Page Load Popup
+
+1. Add a Popup Block and set trigger to "On page load"
+2. Optionally set a delay (seconds after the page loads)
+3. Configure cookie expiration (days before showing again)
 
 ### Anchored Popup
 

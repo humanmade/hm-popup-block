@@ -84,6 +84,31 @@ test.describe( 'Popup Block Options', () => {
 			await expect( page.getByText( 'Cookie expiration' ) ).toBeVisible();
 		} );
 
+		test( 'shows delay control for "load" trigger', async ( {
+			editor,
+			page,
+		} ) => {
+			await editor.openDocumentSettingsSidebar();
+			await page
+				.getByRole( 'combobox', { name: 'Popup Trigger' } )
+				.selectOption( 'load' );
+
+			await expect(
+				page.getByRole( 'spinbutton', { name: 'Delay' } )
+			).toBeVisible();
+		} );
+
+		test( 'hides delay control for "click" trigger', async ( {
+			editor,
+			page,
+		} ) => {
+			await editor.openDocumentSettingsSidebar();
+
+			await expect(
+				page.getByRole( 'spinbutton', { name: 'Delay' } )
+			).toBeHidden();
+		} );
+
 		test( 'hides cookie expiration control for "click" trigger', async ( {
 			editor,
 			page,
@@ -213,6 +238,39 @@ test.describe( 'Popup Block Options', () => {
 			await expect( dialog ).toHaveAttribute( 'data-trigger', 'load' );
 		} );
 
+		test( 'outputs data-delay for load trigger with a delay', async ( {
+			editor,
+			page,
+		} ) => {
+			await editor.openDocumentSettingsSidebar();
+			await page
+				.getByRole( 'combobox', { name: 'Popup Trigger' } )
+				.selectOption( 'load' );
+			await page.getByRole( 'spinbutton', { name: 'Delay' } ).fill( '2' );
+
+			const postId = await editor.publishPost();
+			await page.goto( `/?p=${ postId }` );
+
+			const dialog = page.locator( '.wp-block-hm-popup' );
+			await expect( dialog ).toHaveAttribute( 'data-delay', '2' );
+		} );
+
+		test( 'omits data-delay when there is no delay', async ( {
+			editor,
+			page,
+		} ) => {
+			await editor.openDocumentSettingsSidebar();
+			await page
+				.getByRole( 'combobox', { name: 'Popup Trigger' } )
+				.selectOption( 'load' );
+
+			const postId = await editor.publishPost();
+			await page.goto( `/?p=${ postId }` );
+
+			const dialog = page.locator( '.wp-block-hm-popup' );
+			await expect( dialog ).not.toHaveAttribute( 'data-delay' );
+		} );
+
 		test( 'outputs correct data attributes for hover trigger', async ( {
 			editor,
 			page,
@@ -295,6 +353,28 @@ test.describe( 'Popup Block Options', () => {
 
 			const dialog = page.locator( '.wp-block-hm-popup' );
 			await expect( dialog ).toBeVisible();
+		} );
+
+		test( 'load trigger with a delay waits before opening', async ( {
+			editor,
+			page,
+		} ) => {
+			await editor.openDocumentSettingsSidebar();
+			await page
+				.getByRole( 'combobox', { name: 'Popup Trigger' } )
+				.selectOption( 'load' );
+			await page.getByRole( 'spinbutton', { name: 'Delay' } ).fill( '2' );
+
+			const postId = await editor.publishPost();
+
+			await page.goto( `/?p=${ postId }` );
+			await page.evaluate( () => window.localStorage.clear() );
+			await page.reload();
+
+			const dialog = page.locator( '.wp-block-hm-popup' );
+			await page.waitForTimeout( 1000 );
+			await expect( dialog ).toBeHidden();
+			await expect( dialog ).toBeVisible( { timeout: 3000 } );
 		} );
 
 		test( 'hover trigger opens popup on mouseenter', async ( {

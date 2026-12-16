@@ -20,6 +20,7 @@ Built using modern web standards with the native HTML `<dialog>` element, this b
 
 * Click trigger - Open popup from any link or button
 * Exit intent - Show popup when user moves to leave the page
+* Page load - Show popup when the page loads, optionally after a delay
 
 **Display Styles**
 
@@ -69,6 +70,12 @@ Position popups relative to their trigger button:
 1. Add a Popup Block and set trigger to "On exit intent"
 2. Configure cookie expiration (days before showing again)
 3. The popup will appear when users move to leave the page
+
+= Page Load Popup =
+
+1. Add a Popup Block and set trigger to "On page load"
+2. Optionally set a delay (seconds after the page loads)
+3. Configure cookie expiration (days before showing again)
 
 = Anchored Popup =
 

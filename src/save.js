@@ -17,6 +17,11 @@ export default function save( { attributes } ) {
 			{ ...innerBlocksProps }
 			data-trigger={ attributes.trigger || 'click' }
 			data-expiry={ attributes.cookieExpiration }
+			data-delay={
+				attributes.trigger === 'load' && attributes.delay > 0
+					? attributes.delay
+					: undefined
+			}
 			data-anchor-position={
 				isAnchored ? attributes.anchorPosition || 'bottom' : undefined
 			}

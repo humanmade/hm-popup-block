@@ -112,10 +112,13 @@ const bootstrap = () => {
 		// Handle page load trigger.
 		if ( popup?.dataset.trigger === 'load' ) {
 			const storageKey = `loadPopupShown_${ popup.id || 'popup' }`;
+			const delay = parseInt( popup.dataset.delay ?? 0, 10 ) || 0;
 
 			if ( ! isWithinExpiry( storageKey, expirationDays ) ) {
-				openPopup( popup );
-				window.localStorage.setItem( storageKey, Date.now() );
+				setTimeout( () => {
+					openPopup( popup );
+					window.localStorage.setItem( storageKey, Date.now() );
+				}, delay * 1000 );
 			}
 		}
 
