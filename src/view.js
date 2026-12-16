@@ -116,6 +116,12 @@ const bootstrap = () => {
 
 			if ( ! isWithinExpiry( storageKey, expirationDays ) ) {
 				setTimeout( () => {
+					// Don't stack on a popup the visitor opened during the delay.
+					if (
+						document.querySelector( '.wp-block-hm-popup[open]' )
+					) {
+						return;
+					}
 					openPopup( popup );
 					window.localStorage.setItem( storageKey, Date.now() );
 				}, delay * 1000 );
