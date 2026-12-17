@@ -433,6 +433,64 @@ test.describe( 'Popup Block Options', () => {
 			expect( shown ).toBe( false );
 		} );
 
+		test( 'delayed load popup opens over a hover popup', async ( {
+			editor,
+			page,
+		} ) => {
+			await editor.openDocumentSettingsSidebar();
+			await page
+				.getByRole( 'combobox', { name: 'Popup Trigger' } )
+				.selectOption( 'load' );
+			await page.getByRole( 'spinbutton', { name: 'Delay' } ).fill( '2' );
+
+			await editor.insertBlock( {
+				name: 'core/buttons',
+				innerBlocks: [
+					{
+						name: 'core/button',
+						attributes: {
+							text: 'Hover me',
+							url: '#hover-test-popup',
+						},
+					},
+				],
+			} );
+			await editor.insertBlock( {
+				name: 'hm/popup',
+				attributes: {
+					anchor: 'hover-test-popup',
+					trigger: 'hover',
+				},
+			} );
+
+			const postId = await editor.publishPost();
+
+			await page.goto( `/?p=${ postId }` );
+			await page.evaluate( () => window.localStorage.clear() );
+			await page.reload();
+
+			const loadPopup = page.locator(
+				'.wp-block-hm-popup[data-trigger="load"]'
+			);
+			const hoverPopup = page.locator( '#hover-test-popup' );
+
+			await page
+				.locator( '.wp-block-button a[href$="#hover-test-popup"]' )
+				.hover();
+			await expect( hoverPopup ).toHaveAttribute( 'open', '' );
+
+			// A non-modal hover popup doesn't hold back the load popup.
+			await expect( loadPopup ).toHaveAttribute( 'open', '', {
+				timeout: 4000,
+			} );
+
+			// Closing the hover popup keeps the scroll lock of the open modal.
+			await hoverPopup.evaluate( ( dialog ) => dialog.close() );
+			await expect( page.locator( 'html' ) ).toHaveClass(
+				/has-modal-open/
+			);
+		} );
+
 		test( 'hover trigger opens popup on mouseenter', async ( {
 			editor,
 			page,
