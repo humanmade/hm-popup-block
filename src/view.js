@@ -60,8 +60,11 @@ const bootstrap = () => {
 			} );
 		}
 
-		// On close remove HTML class.
+		// On close remove HTML class, unless another modal popup is still open.
 		popup.addEventListener( 'close', () => {
+			if ( document.querySelector( '.wp-block-hm-popup:modal' ) ) {
+				return;
+			}
 			document
 				.querySelector( 'html' )
 				.classList.remove( 'has-modal-open' );
@@ -112,10 +115,19 @@ const bootstrap = () => {
 		// Handle page load trigger.
 		if ( popup?.dataset.trigger === 'load' ) {
 			const storageKey = `loadPopupShown_${ popup.id || 'popup' }`;
+			const delay = Number( popup.dataset.delay ) || 0;
 
 			if ( ! isWithinExpiry( storageKey, expirationDays ) ) {
-				openPopup( popup );
-				window.localStorage.setItem( storageKey, Date.now() );
+				setTimeout( () => {
+					// Don't stack on a modal popup opened during the delay.
+					if (
+						document.querySelector( '.wp-block-hm-popup:modal' )
+					) {
+						return;
+					}
+					openPopup( popup );
+					window.localStorage.setItem( storageKey, Date.now() );
+				}, delay * 1000 );
 			}
 		}
 
