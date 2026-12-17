@@ -377,6 +377,62 @@ test.describe( 'Popup Block Options', () => {
 			await expect( dialog ).toBeVisible( { timeout: 3000 } );
 		} );
 
+		test( 'delayed load popup does not open over another popup', async ( {
+			editor,
+			page,
+		} ) => {
+			await editor.openDocumentSettingsSidebar();
+			await page
+				.getByRole( 'combobox', { name: 'Popup Trigger' } )
+				.selectOption( 'load' );
+			await page.getByRole( 'spinbutton', { name: 'Delay' } ).fill( '2' );
+
+			await editor.insertBlock( {
+				name: 'core/buttons',
+				innerBlocks: [
+					{
+						name: 'core/button',
+						attributes: {
+							text: 'Open popup',
+							url: '#click-test-popup',
+						},
+					},
+				],
+			} );
+			await editor.insertBlock( {
+				name: 'hm/popup',
+				attributes: { anchor: 'click-test-popup' },
+			} );
+
+			const postId = await editor.publishPost();
+
+			await page.goto( `/?p=${ postId }` );
+			await page.evaluate( () => window.localStorage.clear() );
+			await page.reload();
+
+			const loadPopup = page.locator(
+				'.wp-block-hm-popup[data-trigger="load"]'
+			);
+			const clickPopup = page.locator( '#click-test-popup' );
+
+			// Open the click popup before the delay runs out.
+			await page
+				.locator( '.wp-block-button a[href$="#click-test-popup"]' )
+				.click();
+			await expect( clickPopup ).toHaveAttribute( 'open', '' );
+
+			// Wait past the delay: the load popup stays closed and is not
+			// marked as shown, so it can open on the next visit.
+			await page.waitForTimeout( 3000 );
+			await expect( loadPopup ).not.toHaveAttribute( 'open' );
+			const shown = await page.evaluate( () =>
+				Object.keys( window.localStorage ).some( ( key ) =>
+					key.startsWith( 'loadPopupShown_' )
+				)
+			);
+			expect( shown ).toBe( false );
+		} );
+
 		test( 'hover trigger opens popup on mouseenter', async ( {
 			editor,
 			page,
